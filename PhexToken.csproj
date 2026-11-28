@@ -4,6 +4,15 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+
+        <PackageId>PhexToken</PackageId>
+        <Version>1.0.0</Version>
+        <Authors>kallioderso</Authors>
+        <Description>C# BPE Tokenizer for Normal use, File use and Console use</Description>
+
+        <RepositoryUrl>
+            https://github.com/kallioderso/PhexToken
+        </RepositoryUrl>
     </PropertyGroup>
 
 </Project>
