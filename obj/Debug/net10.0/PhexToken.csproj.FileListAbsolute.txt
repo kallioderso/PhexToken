@@ -1,0 +1,11 @@
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\bin\Debug\net10.0\PhexToken.deps.json
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\bin\Debug\net10.0\PhexToken.dll
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\bin\Debug\net10.0\PhexToken.pdb
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.AssemblyInfoInputs.cache
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.AssemblyInfo.cs
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.csproj.CoreCompileInputs.cache
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.dll
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\refint\PhexToken.dll
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\PhexToken.pdb
+C:\Users\pasca\RiderProjects\Tokenizer\PhexToken\obj\Debug\net10.0\ref\PhexToken.dll
