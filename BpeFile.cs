@@ -16,37 +16,38 @@ public class BpeFile : BPE
         sDirectoryPath = sDirecPath.Replace('\\', '/');
     }
     
-    // Method to Decode Text and Output it to a File
-    public void Decode(List<string> lInputLines)
-    {
-        if (!Directory.Exists(sDirectoryPath))
-            Directory.CreateDirectory(sDirectoryPath);
-        
-        StreamWriter swStream = new StreamWriter(File.Open($"{sDirectoryPath}/Decode.txt", FileMode.Create));
-        foreach (var sEncodedLine in lInputLines)
-        {
-            string sDecodedLineText = "";
-            foreach (var lWord in sEncodedLine.Split('-'))
-            {
-                string sDecodedWordText = "";
-                foreach (var sSingleToken in lWord.Split('+'))
-                {
-                    if (int.TryParse(sSingleToken, out int iToken) && iToken < mMerges.lMergeOrder.Count && iToken >= 0)
-                        sDecodedWordText += $"{mMerges.lMergeOrder[iToken].sCombinedToken}";
-                }
-
-                sDecodedLineText += $"{sDecodedWordText} ";
-            }
-            swStream.WriteLine(sDecodedLineText);
-        }
-        swStream.Close();
-    }
-
+    ///////////// public access to Encode() \\\\\\\\\\\\\\
+    // input = string
+    public void Encode(string InputLine) => encode(new List<string>() { InputLine });
+    public void Encode(string InputLine, BpeOutputOptions OutputOptions) => encode(new List<string>() { InputLine }, OutputOptions); // Second Parameter for OutputOptions
+    public void Encode(string InputLine, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, BpeOutputOptions.None , FilterOptions); // Second Parameter for FilterOptions
+    public void Encode(string InputLine, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
+    
+    // input = List of string
+    public void Encode(List<string> InputLines) => encode(InputLines);
+    public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions) => encode(InputLines, OutputOptions); // Second Parameter for OutputOptions
+    public void Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => encode(InputLines, BpeOutputOptions.None, FilterOptions); // Second Parameter for FilterOptions
+    public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(InputLines, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
+    //
+    /*\\\\\\\\\\\\\\ public access to Encode() /////////////*/
+    
+    ///////////// public access to Decode() \\\\\\\\\\\\\\
+    // input = string
+    public void Decode(string InputLine) => decode(new List<string>() { InputLine });
+    public void Decode(string InputLine, BpeInputOptions InputOptions) => decode(new List<string>() { InputLine }, InputOptions);
+    
+    // input = List of string
+    public void Decode(List<string> InputLines) => decode(InputLines);
+    public void Decode(List<string> InputLines, BpeInputOptions InputOptions) => decode(InputLines, InputOptions);
+    //
+    /*\\\\\\\\\\\\\\ public access to Decode() /////////////*/
+    
+    ///////////// private Methods \\\\\\\\\\\\\\
     // Method to Encode Text and Output it to a File
-    public void Encode(List<string> lInputLines)
+    private void encode(List<string> lInputLines, BpeOutputOptions outputOptions = BpeOutputOptions.None, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
-        // List for the Entire Tokenized InputLines (using TokenizeText())
-        List<List<List<string>>> lTokenizedLines = base.TokenizeText(lInputLines);
+        // Tokenize the entire Inputs using TokenizeText()
+        List<List<List<string>>> lllInputElements = TokenizeText(lInputLines, filterOptions);
 
         // checks if the set directory does not exist => creates it
         if (!Directory.Exists(sDirectoryPath))
@@ -55,26 +56,134 @@ public class BpeFile : BPE
         // creates a StreamWriter for the OutputFile of the Encoding Process 
         StreamWriter swStream = new StreamWriter(File.Open($"{sDirectoryPath}/Encode.txt", FileMode.Create));
         
-        // loops trough each single Line of the Inputs
-        foreach (var lTokenizedLine in lTokenizedLines)
+        // Loop through each InputLine
+        foreach (var llLineElements in lllInputElements)
         {
-            // string for a Encoded Line of the InputLines
-            string sFileLine = "";
-            
-            // loops trough each single Word of the Line
-            foreach (var lTokenizedWord in lTokenizedLine)
+            // Variable for the Lines text
+            string sLineNumbers = "";
+
+            // Loop through each Word of the current InputLine
+            foreach (var lWordElement in llLineElements)
             {
-                // loops trough each single Token of the Word => adds it to sFileLine => ends Word with a - at the end
-                foreach (var sToken in lTokenizedWord)
-                    sFileLine += $"{TokenToId[sToken]}+";
-                sFileLine += $"-";
+                // Loop through each token of the current Word
+                foreach (var token in lWordElement)
+                {
+                    // checking for OutputOptions => Transforming the string to ID + adding OutputOption Formating to the individual Token
+                    switch (outputOptions)
+                    {
+                        case BpeOutputOptions.Symbols:
+                            sLineNumbers += $"{TokenToId[token].ToString()}+"; break; // adds ID of token + '+'
+                        case BpeOutputOptions.WhiteSpaces:
+                        case BpeOutputOptions.None:
+                            sLineNumbers += $"{TokenToId[token].ToString()} "; break; // adds ID of token + Whitespace
+                        case BpeOutputOptions.EightDigits:
+                        case BpeOutputOptions.EightDigitWhiteSpace:
+                            sLineNumbers += $"{TokenToId[token].ToString("D8")}"; break; // adds ID of token in 8 digits format
+                        default: 
+                            sLineNumbers += $"{TokenToId[token].ToString()}"; break; // adds just the default ID
+                    }
+                }
+
+                // checking for OutputOptions => Finishing the Word consisting of Tokens with special option formations
+                switch (outputOptions)
+                {
+                    case BpeOutputOptions.EightDigitWhiteSpace:
+                        sLineNumbers += " "; break; // adds whitespace to end of word
+                    case BpeOutputOptions.Symbols:
+                        sLineNumbers += "-"; break; // adds '-' to end of word
+                    default: break;
+                }
+            }
+            // Write Line into the stream
+            swStream.WriteLine(sLineNumbers);
+        }
+        // closes Streamwriter
+        swStream.Close();
+    }
+    // Method to Decode Text and Output it to a File
+    private void decode(List<string> lInputLines, BpeInputOptions inputOptions = BpeInputOptions.None)
+    {
+        // checks if the set directory does not exist => creates it
+        if (!Directory.Exists(sDirectoryPath))
+            Directory.CreateDirectory(sDirectoryPath);
+        
+        // creates a StreamWriter for the OutputFile of the Decoding Process 
+        StreamWriter swStream = new StreamWriter(File.Open($"{sDirectoryPath}/Decode.txt", FileMode.Create));
+        
+        // Loop through each InputLine
+        foreach (var sInputLine in lInputLines)
+        {
+            // Variable for the Decoded Lines Text
+            string sDecodedLineText = "";
+
+            // Variable for the Array of Words in the InputLine
+            string[] lWordsA = null;
+
+            // checks for InputOptions related formations necessary for the decoding process 
+            switch (inputOptions)
+            {
+                case BpeInputOptions.WhiteSpaces:
+                case BpeInputOptions.None:
+                case BpeInputOptions.EightDigitWhiteSpace:
+                    lWordsA = sInputLine.Split(' '); break; // splits at every whitespace
+                case BpeInputOptions.Symbols:
+                    lWordsA = sInputLine.Split('-'); break; // splits at every '-'
+                case BpeInputOptions.EightDigits:
+                    lWordsA = new[] { sInputLine }; // hands over to following process
+                    break;
+                default: break;
+            }
+
+            // checks for Null exceptions from Array of Words => throws exception
+            if (lWordsA == null)
+                throw new ArgumentNullException("Input Error: Filters");
+            else
+            {
+                // Loop through each individual word
+                foreach (var lWord in lWordsA)
+                {
+                    // Variable for the Decoded Words Text
+                    string sDecodedWordText = "";
+                    
+                    // Variable for the Array of Tokens in the Word
+                    string[] sTokenA;
+
+                    // checks for special InputOptions related Formations necessary for the split into Tokens
+                    switch (inputOptions)
+                    {
+                        case BpeInputOptions.EightDigits:
+                        case BpeInputOptions.EightDigitWhiteSpace:
+                            int iToken = lWord.Length / 8; //checks how many Tokens the Input consists of
+                            sTokenA = new string[iToken]; // initializes the sTokenA array
+                            for (int i = 0; i < iToken; i++) // Loop through each Token (consist of 8 letters / numbers)
+                                sTokenA[i] = lWord.Substring(i * 8, 8); // adds the Token to sTokenA at position i (token position)
+                            break;
+                        case BpeInputOptions.Symbols:
+                            sTokenA = lWord.Split('+'); break; // splits at '+'
+                        default:
+                            sTokenA = new[] { lWord }; break; // hands over the Word as individual Token
+                    }
+                    
+                    // Loop through each Token of the Word (split by symbol '+')
+                    foreach (var sToken in sTokenA)
+                    {
+                        // checks if Token (string) can be Parsed to int => checks if TokenID is in range of Vocabulary => adds it to DecodedWordText
+                        if (int.TryParse(sToken, out int iTokenID) && IdToToken.TryGetValue(iTokenID, out string token))
+                            sDecodedWordText += $"{token}";
+                    }
+
+                    // adds the Decoded Words Text to the Decoded Lines Text + adds a space afterward 
+                    sDecodedLineText += $"{sDecodedWordText} ";
+                }
             }
             
             // Write Line into the stream
-            swStream.WriteLine(sFileLine);
+            swStream.WriteLine(sDecodedLineText);
         }
         
         // closes Streamwriter
         swStream.Close();
     }
+    //
+    /*\\\\\\\\\\\\\\ private Methods /////////////*/
 }

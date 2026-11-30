@@ -48,9 +48,9 @@ public class BPE
     public void Train(List<string> InputLines, int MaxTokens, BpeFilterOptions FilterOptions) =>
         train(InputLines, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     //
-    /*\\\\\\\\\\\\\\ public acces to train /////////////*/
+    /*\\\\\\\\\\\\\\ public access to train /////////////*/
     
-    ///////////// public acces to LEncode() \\\\\\\\\\\\\\
+    ///////////// public access to LEncode() \\\\\\\\\\\\\\
     // input = string
     public List<int> Encode(string InputLine) => LEncode(new List<string>() { InputLine });
     public List<int> Encode(string InputLine, BpeFilterOptions FilterOptions) => LEncode(new List<string>() { InputLine }, FilterOptions); // second Parameter for Filters
@@ -59,16 +59,16 @@ public class BPE
     public List<int> Encode(List<string> InputLines) => LEncode(InputLines);
     public List<int> Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => LEncode(InputLines, FilterOptions); // second Parameter for Filters
     //
-    /*\\\\\\\\\\\\\\ public acces to LEncode() /////////////*/
+    /*\\\\\\\\\\\\\\ public access to LEncode() /////////////*/
     
-    ///////////// public acces to LDecode() \\\\\\\\\\\\\\
+    ///////////// public access to LDecode() \\\\\\\\\\\\\\
     // input = int
     public List<string> Decode(int InputID) => LDecode(new List<int>() { InputID });
     
     // input = List of int
     public List<string> Decode(List<int> InputIDs) => LDecode(InputIDs);
     //
-    /*\\\\\\\\\\\\\\ public acces to LDecode() /////////////*/
+    /*\\\\\\\\\\\\\\ public access to LDecode() /////////////*/
 
     ///////////// private Methods \\\\\\\\\\\\\\
     // Method to Train the BPE class how to form Tokens

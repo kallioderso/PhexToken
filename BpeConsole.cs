@@ -12,42 +12,157 @@ public class BpeConsole : BPE
     {
     }
     
-    // Method to Decode Text and Output it to Console
-    public void Decode(List<string> sEingabe)
+    ///////////// public access to Encode() \\\\\\\\\\\\\\
+    // input = string
+    public void Encode(string InputLine) => encode(new List<string>() { InputLine });
+    public void Encode(string InputLine, BpeOutputOptions OutputOptions) => encode(new List<string>() { InputLine }, OutputOptions); // Second Parameter for OutputOptions
+    public void Encode(string InputLine, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, BpeOutputOptions.None, FilterOptions); // Second Parameter for FilterOptions
+    public void Encode(string InputLine, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
+    
+    // input = List of string
+    public void Encode(List<string> InputLines) => encode(InputLines);
+    public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions) => encode(InputLines, OutputOptions); // Second Parameter for OutputOptions
+    public void Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => encode(InputLines, BpeOutputOptions.None, FilterOptions); // Second Parameter for FilterOptions
+    public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(InputLines, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
+    //
+    /*\\\\\\\\\\\\\\ public access to Encode() /////////////*/
+    
+    ///////////// public access to Decode() \\\\\\\\\\\\\\
+    // input = string
+    public void Decode(string InputLine) => decode(new List<string>() { InputLine });
+    public void Decode(string InputLine, BpeInputOptions InputOptions) => decode(new List<string>() { InputLine }, InputOptions); // second Parameter for InputOptions
+    
+    // input = List of string
+    public void Decode(List<string> InputLines) => decode(InputLines);
+    public void Decode(List<string> InputLines, BpeInputOptions InputOptions) => decode(InputLines, InputOptions); // second Parameter for InputOptions
+    //
+    /*\\\\\\\\\\\\\\ public access to Decode() /////////////*/
+    
+    ///////////// private Methods \\\\\\\\\\\\\\
+    // Method to Encode Text and Outut it to Console
+    private void encode(List<string> lInputLines, BpeOutputOptions outputOptions = BpeOutputOptions.None, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
-        foreach (var sEncodedLine in sEingabe)
+        // Tokenize the entire Inputs using TokenizeText()
+        List<List<List<string>>> lllInputElements = TokenizeText(lInputLines, filterOptions);
+
+        // Loop through each InputLine
+        foreach (var llLineElements in lllInputElements)
         {
-            string sDecodedLineText = "";
-            foreach (var lWord in sEncodedLine.Split('-'))
+            // Variable for the Lines text
+            string sLineNumbers = "";
+
+            // Loop through each Word of the current InputLine
+            foreach (var lWordElement in llLineElements)
             {
-                string sDecodedWordText = "";
-                foreach (var sSingleToken in lWord.Split('+'))
+                // Loop through each token of the current Word
+                foreach (var token in lWordElement)
                 {
-                    if (int.TryParse(sSingleToken, out int iToken))
-                        sDecodedWordText += $"{mMerges.lMergeOrder[iToken].sCombinedToken}";
+                    // checking for OutputOptions => Transforming the string to ID + adding OutputOption Formating to the individual Token
+                    switch (outputOptions)
+                    {
+                        case BpeOutputOptions.Symbols:
+                            sLineNumbers += $"{TokenToId[token].ToString()}+"; break; // adds ID of token + '+'
+                        case BpeOutputOptions.WhiteSpaces:
+                        case BpeOutputOptions.None:
+                            sLineNumbers += $"{TokenToId[token].ToString()} "; break; // adds ID of token + Whitespace
+                        case BpeOutputOptions.EightDigits:
+                        case BpeOutputOptions.EightDigitWhiteSpace:
+                            sLineNumbers += $"{TokenToId[token].ToString("D8")}"; break; // adds ID of token in 8 digits format
+                        default: 
+                            sLineNumbers += $"{TokenToId[token].ToString()}"; break; // adds just the default ID
+                    }
                 }
 
-                sDecodedLineText += $"{sDecodedWordText} ";
+                // checking for OutputOptions => Finishing the Word consisting of Tokens with special option formations
+                switch (outputOptions)
+                {
+                    case BpeOutputOptions.EightDigitWhiteSpace:
+                        sLineNumbers += " "; break; // adds whitespace to end of word
+                    case BpeOutputOptions.Symbols:
+                        sLineNumbers += "-"; break; // adds '-' to end of word
+                    default: break;
+                }
             }
+
+            // Writing down the Encoded Line to the Console
+            Console.WriteLine(sLineNumbers);
+        }
+    }
+    // Method to Decode Text and Output it to Console
+    private void decode(List<string> lInputLines, BpeInputOptions inputOptions = BpeInputOptions.None)
+    {
+        // Loop through each InputLine
+        foreach (var sInputLine in lInputLines)
+        {
+            // Variable for the Decoded Lines Text
+            string sDecodedLineText = "";
+
+            // Variable for the Array of Words in the InputLine
+            string[] lWordsA = null;
+
+            // checks for InputOptions related formations necessary for the decoding process 
+            switch (inputOptions)
+            {
+                case BpeInputOptions.WhiteSpaces:
+                case BpeInputOptions.None:
+                case BpeInputOptions.EightDigitWhiteSpace:
+                    lWordsA = sInputLine.Split(' '); break; // splits at every whitespace
+                case BpeInputOptions.Symbols:
+                    lWordsA = sInputLine.Split('-'); break; // splits at every '-'
+                case BpeInputOptions.EightDigits:
+                    lWordsA = new[] { sInputLine }; // hands over to following process
+                    break;
+                default: break;
+            }
+
+            // checks for Null exceptions from Array of Words => throws exception
+            if (lWordsA == null)
+                throw new ArgumentNullException("Input Error: Filters");
+            else
+            {
+                // Loop through each individual word
+                foreach (var lWord in lWordsA)
+                {
+                    // Variable for the Decoded Words Text
+                    string sDecodedWordText = "";
+                    
+                    // Variable for the Array of Tokens in the Word
+                    string[] sTokenA;
+
+                    // checks for special InputOptions related Formations necessary for the split into Tokens
+                    switch (inputOptions)
+                    {
+                        case BpeInputOptions.EightDigits:
+                        case BpeInputOptions.EightDigitWhiteSpace:
+                            int iToken = lWord.Length / 8; //checks how many Tokens the Input consists of
+                            sTokenA = new string[iToken]; // initializes the sTokenA array
+                            for (int i = 0; i < iToken; i++) // Loop through each Token (consist of 8 letters / numbers)
+                                sTokenA[i] = lWord.Substring(i * 8, 8); // adds the Token to sTokenA at position i (token position)
+                            break;
+                        case BpeInputOptions.Symbols:
+                            sTokenA = lWord.Split('+'); break; // splits at '+'
+                        default:
+                            sTokenA = new[] { lWord }; break; // hands over the Word as individual Token
+                    }
+                    
+                    // Loop through each Token of the Word (split by symbol '+')
+                    foreach (var sToken in sTokenA)
+                    {
+                        // checks if Token (string) can be Parsed to int => checks if TokenID is in range of Vocabulary => adds it to DecodedWordText
+                        if (int.TryParse(sToken, out int iTokenID) && IdToToken.TryGetValue(iTokenID, out string token))
+                            sDecodedWordText += $"{token}";
+                    }
+
+                    // adds the Decoded Words Text to the Decoded Lines Text + adds a space afterward 
+                    sDecodedLineText += $"{sDecodedWordText} ";
+                }
+            }
+            
+            // Writing down the Decoded Line to the Console
             Console.WriteLine(sDecodedLineText);
         }
     }
+    //
+    /*\\\\\\\\\\\\\\ private Methods /////////////*/
     
-    // Method to Encode Text and Outut it to Console
-    public void Encode(List<string> sEingabe)
-    {
-        List<List<List<string>>> wortBestandteile = TokenizeText(sEingabe);
-        
-        foreach (var lWordElements in wortBestandteile)
-        {
-            string sNumbers = "";
-            foreach (var teile in lWordElements)
-            {
-                foreach (var part in teile)
-                    sNumbers += $"{TokenToId[part].ToString()}+";
-                sNumbers += "-";
-            }
-            Console.WriteLine(sNumbers);
-        }
-    }
 }

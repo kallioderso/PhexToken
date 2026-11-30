@@ -5,17 +5,20 @@ public enum BpeInputOptions
     None = 0,
     WhiteSpaces = 1,
     Symbols = 2,
-    EightDigits = 3
+    EightDigits = 3,
+    EightDigitWhiteSpace = 4
 }
 
-public enum BpeOutpuOptions
+public enum BpeOutputOptions
 {
     None = 0,
     WhiteSpaces = 1,
     Symbols = 2,
-    EightDigits = 3
+    EightDigits = 3,
+    EightDigitWhiteSpace = 4
 }
 
+[Flags]
 public enum BpeFilterOptions
 {
     None = 0,
