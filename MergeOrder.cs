@@ -14,12 +14,21 @@ public class MergeOrder
     private string sDirectoryPath { get; set; }
     public string sMergeOrderPath { get; private set; }
     
+    ///////////// Constructor \\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Create MergeOrder
+    /// </summary>
     public MergeOrder()
     {
         lMergeOrder = new List<(string sLeftToken, string sRightToken, string sCombinedToken)>();
         sMergeOrderPath = "";
         vTokenVocabulary = new Vocabulary();
     }
+    /// <summary>
+    /// Load MergeOrder
+    /// </summary>
+    /// <param name="sDirecPath">Path of the pretrained MergeOrder</param>
     public MergeOrder(string sDirecPath)
         : this()
     {
@@ -29,7 +38,15 @@ public class MergeOrder
         if(File.Exists(sMergeOrderPath))
             LoadMergeOrder();
     }
+    //
+    /*\\\\\\\\\\\\\\ Constructor /////////////*/
     
+    ///////////// public access to Load() \\\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Try to load the MergeOrder Rules from file
+    /// </summary>
+    /// <returns>success status of the try to load</returns>
     public bool TryLoadMergeOrder()
     {
         // try-catch to prevent tokenizer from crashing
@@ -46,7 +63,37 @@ public class MergeOrder
             return false;
         }
     }
+    //
+    /*\\\\\\\\\\\\\\ public access to Load() /////////////*/
     
+    ///////////// public access to Save() \\\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Try to save the MergeOrders Rules inside a file
+    /// </summary>
+    /// <returns>success status of the try to save</returns>
+    public bool TrySaveMergeOrder()
+    {
+        // try-catch to prevent tokenizer from crashing
+        try
+        {
+            // wait for Tokenizers SaveVocabulary and this SaveMergeOrder to execute correctly => return true
+            vTokenVocabulary.TrySaveVocabulary();
+            SaveMergeOrder();
+            return true;
+        }
+        catch (Exception e)
+        {
+            // catch the exception, output it => return false
+            Console.WriteLine(e);
+            return false;
+        }
+    }
+    //
+    /*\\\\\\\\\\\\\\ public access to Save() /////////////*/
+    
+    ///////////// private Methods \\\\\\\\\\\\\\
+    //
     private void LoadMergeOrder()
     {
         // get all Lines from File
@@ -72,24 +119,6 @@ public class MergeOrder
             }
         }
     }
-
-    public bool TrySaveMergeOrder()
-    {
-        // try-catch to prevent tokenizer from crashing
-        try
-        {
-            // wait for Tokenizers SaveVocabulary and this SaveMergeOrder to execute correctly => return true
-            vTokenVocabulary.TrySaveVocabulary();
-            SaveMergeOrder();
-            return true;
-        }
-        catch (Exception e)
-        {
-            // catch the exception, output it => return false
-            Console.WriteLine(e);
-            return false;
-        }
-    }
     
     private void SaveMergeOrder()
     {
@@ -112,4 +141,6 @@ public class MergeOrder
         // close the streamwriter
         swStream.Close();
     }
+    //
+    /*\\\\\\\\\\\\\\ private Methods /////////////*/
 }

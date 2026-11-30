@@ -12,6 +12,11 @@ public class Vocabulary
     private string sDirectoryPath { get; set; }
     public string sVocabularyPath { get; private set; }
 
+    ///////////// Constructor \\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Create Vocabulary
+    /// </summary>
     public Vocabulary()
     {
         // initialize all Variables
@@ -20,6 +25,10 @@ public class Vocabulary
         sDirectoryPath = "";
         sVocabularyPath = "";
     }
+    /// <summary>
+    /// Load Vocabulary
+    /// </summary>
+    /// <param name="sDirecPath">Path of the Pretrained Vocabulary</param>
     public Vocabulary(string sDirecPath)
         : this()
     {
@@ -29,7 +38,15 @@ public class Vocabulary
         if(File.Exists(sVocabularyPath))
             LoadVocabulary();
     }
+    //
+    /*\\\\\\\\\\\\\\ Constructor /////////////*/
     
+    ///////////// public access to Load() \\\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Try to load the Vocabulary from file
+    /// </summary>
+    /// <returns>success status of the try to load</returns>
     public bool TryLoadVocabulary()
     {
         // try-catch to prevent tokenizer from crashing
@@ -46,7 +63,36 @@ public class Vocabulary
             return false;
         }
     }
+    //
+    /*\\\\\\\\\\\\\\ public access to Load() /////////////*/
     
+    ///////////// public access to Save() \\\\\\\\\\\\\\
+    //
+    /// <summary>
+    /// Try to save the MergeOrders Rules inside a file
+    /// </summary>
+    /// <returns>success status of the try to save</returns>
+    public bool TrySaveVocabulary()
+    {
+        // try-catch to prevent tokenizer from crashing
+        try
+        {
+            // wait for SaveVocabulary to execute correctly => return true
+            SaveVocabulary();
+            return true;
+        }
+        catch (Exception e)
+        {
+            // catch the exception, output it => return false
+            Console.WriteLine(e);
+            return false;
+        }
+    }
+    //
+    /*\\\\\\\\\\\\\\ public access to Save() /////////////*/
+    
+    ///////////// private Methods \\\\\\\\\\\\\\
+    //
     private void LoadVocabulary()
     {
         // get all Lines from File
@@ -65,23 +111,6 @@ public class Vocabulary
                 IdToToken[iID] = sArrayFileLine[1];
                 TokenToId[sArrayFileLine[1]] = iID;
             }
-        }
-    }
-
-    public bool TrySaveVocabulary()
-    {
-        // try-catch to prevent tokenizer from crashing
-        try
-        {
-            // wait for SaveVocabulary to execute correctly => return true
-            SaveVocabulary();
-            return true;
-        }
-        catch (Exception e)
-        {
-            // catch the exception, output it => return false
-            Console.WriteLine(e);
-            return false;
         }
     }
     
@@ -103,4 +132,6 @@ public class Vocabulary
         // close the streamwriter
         swStream.Close();
     }
+    //
+    /*\\\\\\\\\\\\\\ private Methods /////////////*/
 }
