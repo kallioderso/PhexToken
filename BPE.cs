@@ -5,7 +5,17 @@ public class BPE
     protected MergeOrder mMerges;
     protected Dictionary<int, string> IdToToken;
     protected Dictionary<string, int> TokenToId;
-
+    
+    protected readonly char[] cSymbols =
+    {
+        '"', '!', '^', '°', '§', '$', '%', '&', '/', '(', ')', '=', '?', '`', '+', '*', '#', '\'', ',', ';', '.',
+        ':', '-', '_', '<', '>', '²', '³', '{', '[', ']', '}', '\\', '~', '|'
+    };
+    
+    protected readonly char[] cNumbers = { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' };
+    
+    ///////////// Constructor \\\\\\\\\\\\\
+    //
     public BPE()
     {
         mMerges = new MergeOrder();
@@ -18,19 +28,78 @@ public class BPE
         IdToToken = mMerges.vTokenVocabulary.IdToToken;
         TokenToId = mMerges.vTokenVocabulary.TokenToId;
     }
+    //
+    /*\\\\\\\\\\\\\\ Constructor /////////////*/
+
+    ///////////// public access to train \\\\\\\\\\\\\
+    // input = string
+    public void Train(string InputLine) => train(new List<string>() { InputLine });
+    public void Train(string InputLine, int MaxTokens) => train(new List<string>() { InputLine }, MaxTokens); // Second Parameter for MaxVocabulary Size
+    public void Train(string InputLine, BpeFilterOptions FilterOptions) =>
+        train(new List<string>() { InputLine }, 100000, FilterOptions); // Second Parameter for FilterOptions
+    public void Train(string InputLine, int MaxTokens, BpeFilterOptions FilterOptions) =>
+        train(new List<string>() { InputLine }, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     
-    public void Train(List<string> lInputLines, int iMaxTokens = 500000)
+    // input = List of strings
+    public void Train(List<string> InputLines) => train(InputLines);
+    public void Train(List<string> InputLines, int MaxTokens) => train(InputLines, MaxTokens); // Second Parameter for MaxVocabulary Size
+    public void Train(List<string> InputLines, BpeFilterOptions FilterOptions) =>
+        train(InputLines, 100000, FilterOptions); // Second Parameter for FilterOptions
+    public void Train(List<string> InputLines, int MaxTokens, BpeFilterOptions FilterOptions) =>
+        train(InputLines, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
+    //
+    /*\\\\\\\\\\\\\\ public acces to train /////////////*/
+    
+    ///////////// public acces to LEncode() \\\\\\\\\\\\\\
+    // input = string
+    public List<int> Encode(string InputLine) => LEncode(new List<string>() { InputLine });
+    public List<int> Encode(string InputLine, BpeFilterOptions FilterOptions) => LEncode(new List<string>() { InputLine }, FilterOptions); // second Parameter for Filters
+    
+    // input = List of strings
+    public List<int> Encode(List<string> InputLines) => LEncode(InputLines);
+    public List<int> Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => LEncode(InputLines, FilterOptions); // second Parameter for Filters
+    //
+    /*\\\\\\\\\\\\\\ public acces to LEncode() /////////////*/
+    
+    ///////////// public acces to LDecode() \\\\\\\\\\\\\\
+    // input = int
+    public List<string> Decode(int InputID) => LDecode(new List<int>() { InputID });
+    
+    // input = List of int
+    public List<string> Decode(List<int> InputIDs) => LDecode(InputIDs);
+    //
+    /*\\\\\\\\\\\\\\ public acces to LDecode() /////////////*/
+
+    ///////////// private Methods \\\\\\\\\\\\\\
+    // Method to Train the BPE class how to form Tokens
+    private void train(List<string> lInputLines, int iMaxTokens = 100000, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
         // Dictionarys for each words Letters and Frequenzys
         Dictionary<string, int> dWordFrequenzys = new Dictionary<string, int>();
         Dictionary<string, List<string>> dWordElements = new Dictionary<string, List<string>>();
         
         // loops trough every Line in lInputLines to get each Words patter and Frequenzys
-        foreach (var sInputLine in lInputLines)
+        foreach (var sInputLineRaw in lInputLines)
         {
+            // Variable for the current InputLine
+            var sInputLine = sInputLineRaw;
+            
+            // checks for active Numberfilter inclusion and perform it to fulfill the filter
+            if(filterOptions == BpeFilterOptions.NoNumbers || filterOptions == BpeFilterOptions.OnlyLetters)
+                foreach (var cNumber in cNumbers) // checks each number
+                    sInputLine = sInputLine.Replace(cNumber.ToString(), ""); // removes the found number
+            
+            // checks for active SymbolFilter inclusion and perform it to fulfill the filter
+            if(filterOptions == BpeFilterOptions.NoSymbols || filterOptions == BpeFilterOptions.OnlyLetters)
+                foreach (var cSymbol in cSymbols) // checks each Symbol
+                    sInputLine = sInputLine.Replace(cSymbol.ToString(), ""); // removes the found symbol
+            
             // loops trough all Words in each sInputLine
-            foreach (var sInputWord in sInputLine.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var sInputWordRaw in sInputLine.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
+                // checks for active filter for Whitespaces and therefore adds an Whitespace or leaves the Inputword the same
+                string sInputWord = (filterOptions == BpeFilterOptions.NoWhiteSpaces || filterOptions == BpeFilterOptions.OnlyLetters) ? sInputWordRaw : sInputWordRaw + " ";
+                
                 // checks for InputWord in dWordFrequenzys => sets it to 0 if not => increases by 1
                 dWordFrequenzys[sInputWord] = dWordFrequenzys.TryGetValue(sInputWord, out int iFrequenz) ? iFrequenz+1 : 1;
 
@@ -135,18 +204,15 @@ public class BPE
             }
         }
         // Outputs the total Amount of all MergeRules created => Saves them trough mMerges
-        Console.WriteLine($"\nAnzahl: {mMerges.lMergeOrder.Count}");
+        Console.WriteLine($"\nAmount: {mMerges.lMergeOrder.Count}");
         mMerges.TrySaveMergeOrder();
     }
 
-    // public acces to LEncode()
-    public List<int> Encode(List<string> sInputs) => LEncode(sInputs);
-
     // Method to Encode a List of strings to a List of ints
-    private List<int> LEncode(List<string> sInputs)
+    private List<int> LEncode(List<string> sInputs, BpeFilterOptions bpefilterOptions = BpeFilterOptions.None)
     {
         // List containing more Lists until reaching individual Tokens / Letters => gain by TokenizeText() + List for the Encoded Tokens
-        List<List<List<string>>> lllTokens = TokenizeText(sInputs);
+        List<List<List<string>>> lllTokens = TokenizeText(sInputs, bpefilterOptions);
         List<int> lEncodedTokens = new List<int>();
         
         // looping trough each part of lllTokens to loop each individual Token => Converting it to its ID
@@ -154,12 +220,11 @@ public class BPE
             foreach (var lTokens in llTokens)
                 foreach (var sToken in lTokens)
                     lEncodedTokens.Add(TokenToId[sToken]);
+        
+        // returns the Encoded text
         return lEncodedTokens;
     }
-
-    // public acces to LDecode()
-    public List<string> Decode(List<int> lIDs) => LDecode(lIDs);
-
+    
     // Method to Decode a List of ints to a List of strings
     private List<string> LDecode(List<int> lIDs)
     {
@@ -169,18 +234,36 @@ public class BPE
         // loops trough the entire IDs list and converts it into the specific Token
         foreach (var iID in lIDs)
             lDecodedTokens.Add(IdToToken[iID]);
+        
+        // returns the decoded Text
         return lDecodedTokens;
     }
+    //
+    /*\\\\\\\\\\\\\\ private Methods /////////////*/
 
+    ///////////// protected Methods \\\\\\\\\\\\\\
     // Method to Tokenize a Text (Converting a List of Inputs to a List of Letters => using MergeOrder to Combiene the Tokens)
-    protected List<List<List<string>>> TokenizeText(List<string> lInputLines)
+    protected List<List<List<string>>> TokenizeText(List<string> lInputLines, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
         // Creates a Empty list for the 
         List<List<List<string>>> lllWordTokens = new List<List<List<string>>>();
 
         // Loops trough each individuall line of Input
-        foreach (var sInputLine in lInputLines)
+        foreach (var sInputLineRaw in lInputLines)
         {
+            // Variable for the current InputLine
+            var sInputLine = sInputLineRaw;
+            
+            // checks for active Numberfilter inclusion and perform it to fulfill the filter
+            if(filterOptions == BpeFilterOptions.NoNumbers || filterOptions == BpeFilterOptions.OnlyLetters)
+                foreach (var cNumber in cNumbers) // checks each number
+                    sInputLine = sInputLine.Replace(cNumber.ToString(), ""); // removes the found number
+            
+            // checks for active SymbolFilter inclusion and perform it to fulfill the filter
+            if(filterOptions == BpeFilterOptions.NoSymbols || filterOptions == BpeFilterOptions.OnlyLetters)
+                foreach (var cSymbol in cSymbols) // checks each Symbol
+                    sInputLine = sInputLine.Replace(cSymbol.ToString(), ""); // removes the found symbol
+            
             // list for the words inside the InputLine
             List<List<string>> lLineWords = new List<List<string>>();
             
@@ -193,7 +276,11 @@ public class BPE
                 // loops trough each Letter in the current InputWord => adds it as string to the lWordTokens list
                 for (int i = 0; i < sInputWord.Length; i++)
                     lWordTokens.Add(sInputWord[i].ToString());
-
+                
+                // checks for active filter for Whitespaces and therefore adds an Whitespace or leaves the Word Tokens the same
+                if(filterOptions != BpeFilterOptions.NoWhiteSpaces && filterOptions != BpeFilterOptions.OnlyLetters)
+                    lWordTokens.Add(" ");
+                
                 // adds the Words Tokens to the List for the Line Tokens
                 lLineWords.Add(lWordTokens);
             }
@@ -240,4 +327,6 @@ public class BPE
         // returns the formed List of Lines of Words of Tokens
         return lllWordTokens;
     }
+    //
+    /*\\\\\\\\\\\\\\ protected Methods /////////////*/
 }
