@@ -2,11 +2,18 @@
 
 public class BpeConsole : BPE
 {
+    /// <summary>
+    /// Create Console Tokenizer without any Vocabulary or MergeOrder
+    /// </summary>
     public BpeConsole()
         : base()
     {
     }
 
+    /// <summary>
+    /// Load Console Tokenizer with pretrained Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="sDirecPath">Path of the Vocabulary and MergeOrder</param>
     public BpeConsole(string sDirecPath)
         : base((sDirecPath))
     {
@@ -14,26 +21,96 @@ public class BpeConsole : BPE
     
     ///////////// public access to Encode() \\\\\\\\\\\\\\
     // input = string
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
     public void Encode(string InputLine) => encode(new List<string>() { InputLine });
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <param name="OutputOptions">Select the Format your Data will be Output</param>
     public void Encode(string InputLine, BpeOutputOptions OutputOptions) => encode(new List<string>() { InputLine }, OutputOptions); // Second Parameter for OutputOptions
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
     public void Encode(string InputLine, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, BpeOutputOptions.None, FilterOptions); // Second Parameter for FilterOptions
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <param name="OutputOptions">Select the Format your Data will be Output</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
     public void Encode(string InputLine, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(new List<string>() { InputLine }, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
     
     // input = List of string
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
     public void Encode(List<string> InputLines) => encode(InputLines);
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <param name="OutputOptions">Select the Format your Data will be Output</param>
     public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions) => encode(InputLines, OutputOptions); // Second Parameter for OutputOptions
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
     public void Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => encode(InputLines, BpeOutputOptions.None, FilterOptions); // Second Parameter for FilterOptions
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <param name="OutputOptions">Select the Format your Data will be Output</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
     public void Encode(List<string> InputLines, BpeOutputOptions OutputOptions, BpeFilterOptions FilterOptions) => encode(InputLines, OutputOptions, FilterOptions); // Second Parameter for OutputOptions and third Parameter for FilterOptions
     //
     /*\\\\\\\\\\\\\\ public access to Encode() /////////////*/
     
     ///////////// public access to Decode() \\\\\\\\\\\\\\
     // input = string
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Decoded</param>
     public void Decode(string InputLine) => decode(new List<string>() { InputLine });
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLine">Data that should be Decoded</param>
+    /// <param name="InputOptions">Select the Format you will Input your Data</param>
     public void Decode(string InputLine, BpeInputOptions InputOptions) => decode(new List<string>() { InputLine }, InputOptions); // second Parameter for InputOptions
     
     // input = List of string
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Decoded</param>
     public void Decode(List<string> InputLines) => decode(InputLines);
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// Outputs them in Console
+    /// </summary>
+    /// <param name="InputLines">Data that should be Decoded</param>
+    /// <param name="InputOptions">Select the Format you will Input your Data</param>
     public void Decode(List<string> InputLines, BpeInputOptions InputOptions) => decode(InputLines, InputOptions); // second Parameter for InputOptions
     //
     /*\\\\\\\\\\\\\\ public access to Decode() /////////////*/

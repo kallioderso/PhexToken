@@ -16,12 +16,19 @@ public class BPE
     
     ///////////// Constructor \\\\\\\\\\\\\
     //
+    /// <summary>
+    /// Create Tokenizer without any Vocabulary or MergeOrder
+    /// </summary>
     public BPE()
     {
         mMerges = new MergeOrder();
         IdToToken = mMerges.vTokenVocabulary.IdToToken;
         TokenToId = mMerges.vTokenVocabulary.TokenToId;
     }
+    /// <summary>
+    /// Load Tokenizer with pretrained Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="sDirectoryPath">Path of the Vocabulary and MergeOrder</param>
     public BPE(string sDirectoryPath)
     {
         mMerges = new MergeOrder(sDirectoryPath);
@@ -33,18 +40,58 @@ public class BPE
 
     ///////////// public access to train \\\\\\\\\\\\\
     // input = string
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLine">Training Data as fluent phrases</param>
     public void Train(string InputLine) => train(new List<string>() { InputLine });
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLine">Training Data as fluent phrases</param>
+    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
     public void Train(string InputLine, int MaxTokens) => train(new List<string>() { InputLine }, MaxTokens); // Second Parameter for MaxVocabulary Size
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLine">Training Data as fluent phrases</param>
+    /// <param name="FilterOptions">Filter your Training Data, using these Rulesets</param>
     public void Train(string InputLine, BpeFilterOptions FilterOptions) =>
         train(new List<string>() { InputLine }, 100000, FilterOptions); // Second Parameter for FilterOptions
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLine">Training Data as fluent phrases</param>
+    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
+    /// <param name="FilterOptions">Filter your Training Data, using these Rulesets</param>
     public void Train(string InputLine, int MaxTokens, BpeFilterOptions FilterOptions) =>
         train(new List<string>() { InputLine }, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     
     // input = List of strings
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLines">Training Data as fluent phrases</param>
     public void Train(List<string> InputLines) => train(InputLines);
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLines">Training Data as fluent phrases</param>
+    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
     public void Train(List<string> InputLines, int MaxTokens) => train(InputLines, MaxTokens); // Second Parameter for MaxVocabulary Size
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLines">Training Data as fluent phrases</param>
+    /// <param name="FilterOptions">Filter your Training Data, using the FilterOptions</param>
     public void Train(List<string> InputLines, BpeFilterOptions FilterOptions) =>
         train(InputLines, 100000, FilterOptions); // Second Parameter for FilterOptions
+    /// <summary>
+    /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
+    /// </summary>
+    /// <param name="InputLines">Training Data as fluent phrases</param>
+    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
+    /// <param name="FilterOptions">Filter your Training Data, using the FilterOptions</param>
     public void Train(List<string> InputLines, int MaxTokens, BpeFilterOptions FilterOptions) =>
         train(InputLines, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     //
@@ -52,20 +99,52 @@ public class BPE
     
     ///////////// public access to LEncode() \\\\\\\\\\\\\\
     // input = string
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <returns>Encoded Data in form of ints</returns>
     public List<int> Encode(string InputLine) => LEncode(new List<string>() { InputLine });
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// </summary>
+    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
+    /// <returns>Encoded Data in form of ints</returns>
     public List<int> Encode(string InputLine, BpeFilterOptions FilterOptions) => LEncode(new List<string>() { InputLine }, FilterOptions); // second Parameter for Filters
     
     // input = List of strings
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <returns>Encoded Data in form of ints</returns>
     public List<int> Encode(List<string> InputLines) => LEncode(InputLines);
+    /// <summary>
+    /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
+    /// </summary>
+    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
+    /// <returns>Encoded Data in form of ints</returns>
     public List<int> Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => LEncode(InputLines, FilterOptions); // second Parameter for Filters
     //
     /*\\\\\\\\\\\\\\ public access to LEncode() /////////////*/
     
     ///////////// public access to LDecode() \\\\\\\\\\\\\\
     // input = int
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary from the Tokenizer
+    /// </summary>
+    /// <param name="InputID">Data that should be Decoded</param>
+    /// <returns>Decoded Data in form of strings</returns>
     public List<string> Decode(int InputID) => LDecode(new List<int>() { InputID });
     
     // input = List of int
+    /// <summary>
+    /// Decodes Inputs according to the Vocabulary from the Tokenizer
+    /// </summary>
+    /// <param name="InputIDs">Data that should be Decoded</param>
+    /// <returns>Decoded Data in form of strings</returns>
     public List<string> Decode(List<int> InputIDs) => LDecode(InputIDs);
     //
     /*\\\\\\\\\\\\\\ public access to LDecode() /////////////*/
@@ -243,6 +322,12 @@ public class BPE
 
     ///////////// protected Methods \\\\\\\\\\\\\\
     // Method to Tokenize a Text (Converting a List of Inputs to a List of Letters => using MergeOrder to Combiene the Tokens)
+    /// <summary>
+    /// Tokenizes Inputs, bringing them in a Token based format
+    /// </summary>
+    /// <param name="lInputLines">Data that should be Tokenized</param>
+    /// <param name="filterOptions">Filter your Tokenizing Data, using the FilterOptions</param>
+    /// <returns>Tokenized Data: From Words to Tokens</returns>
     protected List<List<List<string>>> TokenizeText(List<string> lInputLines, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
         // Creates a Empty list for the 

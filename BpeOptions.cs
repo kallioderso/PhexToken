@@ -18,7 +18,6 @@ public enum BpeOutputOptions
     EightDigitWhiteSpace = 4
 }
 
-[Flags]
 public enum BpeFilterOptions
 {
     None = 0,
