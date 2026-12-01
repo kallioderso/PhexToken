@@ -102,7 +102,7 @@ public class Vocabulary
         foreach (var sVocabular in sVocabularyArray)
         {
             // remove the empty spaces and split the ID and Token from each other
-            string[] sArrayFileLine = sVocabular.Replace(" ", "").Split('=', 2);
+            string[] sArrayFileLine = sVocabular.Split('=', 2);
             
             // continue if the result from step above contains an ID and an Token
             if (sArrayFileLine.Length == 2 && int.TryParse(sArrayFileLine[0], out int iID))
@@ -126,7 +126,7 @@ public class Vocabulary
         // write each element in Dictionary IdToToken
         foreach (var tIdToken in IdToToken)
         {
-            swStream.WriteLine($"{tIdToken.Key} = {tIdToken.Value}");
+            swStream.WriteLine($"{tIdToken.Key}={tIdToken.Value}");
         }
         
         // close the streamwriter

@@ -163,6 +163,11 @@ public class BPE
             // Variable for the current InputLine
             var sInputLine = sInputLineRaw;
             
+            // Removes every formation that would skip or hop over lines or whitespaces
+            sInputLine = sInputLine.Replace("\r", "")
+                .Replace("\n", " ")
+                .Replace('\t', ' ');
+            
             // checks for active Numberfilter inclusion and perform it to fulfill the filter
             if(filterOptions == BpeFilterOptions.NoNumbers || filterOptions == BpeFilterOptions.OnlyLetters)
                 foreach (var cNumber in cNumbers) // checks each number
