@@ -16,4 +16,16 @@
         </RepositoryUrl>
     </PropertyGroup>
 
+    <ItemGroup>
+        <None Include="CodeSpaces\**\*.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="CodeSpaces\LowLetters.json">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="CodeSpaces\BigLetters.json">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
 </Project>

@@ -1,39 +1,31 @@
 ﻿namespace PhexToken;
 
-public class BPE
+public class Bpe
 {
-    protected MergeOrder mMerges;
-    protected Dictionary<int, string> IdToToken;
-    protected Dictionary<string, int> TokenToId;
-    
-    protected readonly char[] cSymbols =
-    {
-        '"', '!', '^', '°', '§', '$', '%', '&', '/', '(', ')', '=', '?', '`', '+', '*', '#', '\'', ',', ';', '.',
-        ':', '-', '_', '<', '>', '²', '³', '{', '[', ']', '}', '\\', '~', '|'
-    };
-    
-    protected readonly char[] cNumbers = { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' };
+    private readonly MergeOrder _mMerges;
+    protected readonly Dictionary<int, string?> IdToToken;
+    protected readonly Dictionary<string, int> TokenToId;
     
     ///////////// Constructor \\\\\\\\\\\\\
     //
     /// <summary>
     /// Create Tokenizer without any Vocabulary or MergeOrder
     /// </summary>
-    public BPE()
+    protected Bpe()
     {
-        mMerges = new MergeOrder();
-        IdToToken = mMerges.vTokenVocabulary.IdToToken;
-        TokenToId = mMerges.vTokenVocabulary.TokenToId;
+        _mMerges = new MergeOrder();
+        IdToToken = _mMerges.VTokenVocabulary.IdToToken;
+        TokenToId = _mMerges.VTokenVocabulary.TokenToId;
     }
     /// <summary>
     /// Load Tokenizer with pretrained Vocabulary and MergeOrder
     /// </summary>
     /// <param name="sDirectoryPath">Path of the Vocabulary and MergeOrder</param>
-    public BPE(string sDirectoryPath)
+    public Bpe(string sDirectoryPath)
     {
-        mMerges = new MergeOrder(sDirectoryPath);
-        IdToToken = mMerges.vTokenVocabulary.IdToToken;
-        TokenToId = mMerges.vTokenVocabulary.TokenToId;
+        _mMerges = new MergeOrder(sDirectoryPath);
+        IdToToken = _mMerges.VTokenVocabulary.IdToToken;
+        TokenToId = _mMerges.VTokenVocabulary.TokenToId;
     }
     //
     /*\\\\\\\\\\\\\\ Constructor /////////////*/
@@ -43,57 +35,59 @@ public class BPE
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLine">Training Data as fluent phrases</param>
-    public void Train(string InputLine) => train(new List<string>() { InputLine });
+    /// <param name="inputLine">Training Data as fluent phrases</param>
+    public void Train(string inputLine) => TrainTokenizer([inputLine]);
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLine">Training Data as fluent phrases</param>
-    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
-    public void Train(string InputLine, int MaxTokens) => train(new List<string>() { InputLine }, MaxTokens); // Second Parameter for MaxVocabulary Size
+    /// <param name="inputLine">Training Data as fluent phrases</param>
+    /// <param name="maxTokens">Limits the amount of trainable tokens</param>
+    public void Train(string inputLine, int maxTokens) => TrainTokenizer([inputLine], maxTokens); // Second Parameter for MaxVocabulary Size
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLine">Training Data as fluent phrases</param>
-    /// <param name="FilterOptions">Filter your Training Data, using these Rulesets</param>
-    public void Train(string InputLine, BpeFilterOptions FilterOptions) =>
-        train(new List<string>() { InputLine }, 100000, FilterOptions); // Second Parameter for FilterOptions
+    /// <param name="inputLine">Training Data as fluent phrases</param>
+    /// <param name="filterOptions">Filter your Training Data, using these Rulesets</param>
+    public void Train(string inputLine, BpeFilterOptions filterOptions) =>
+        TrainTokenizer([inputLine], 100000, filterOptions); // Second Parameter for FilterOptions
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLine">Training Data as fluent phrases</param>
-    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
-    /// <param name="FilterOptions">Filter your Training Data, using these Rulesets</param>
-    public void Train(string InputLine, int MaxTokens, BpeFilterOptions FilterOptions) =>
-        train(new List<string>() { InputLine }, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
+    /// <param name="inputLine">Training Data as fluent phrases</param>
+    /// <param name="maxTokens">Limits the amount of trainable tokens</param>
+    /// <param name="filterOptions">Filter your Training Data, using these Rulesets</param>
+    public void Train(string inputLine, int maxTokens, BpeFilterOptions filterOptions) =>
+        TrainTokenizer([inputLine], maxTokens, filterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     
     // input = List of strings
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLines">Training Data as fluent phrases</param>
-    public void Train(List<string> InputLines) => train(InputLines);
+    /// <param name="inputLines">Training Data as fluent phrases</param>
+    public void Train(List<string> inputLines) => TrainTokenizer(inputLines);
+
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLines">Training Data as fluent phrases</param>
-    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
-    public void Train(List<string> InputLines, int MaxTokens) => train(InputLines, MaxTokens); // Second Parameter for MaxVocabulary Size
+    /// <param name="inputLines">Training Data as fluent phrases</param>
+    /// <param name="maxTokens">Limits the amount of trainable tokens</param>
+    /// <param name="filterOptions"></param>
+    public void Train(List<string> inputLines, int maxTokens, int filterOptions) => TrainTokenizer(inputLines, maxTokens); // Second Parameter for MaxVocabulary Size
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLines">Training Data as fluent phrases</param>
-    /// <param name="FilterOptions">Filter your Training Data, using the FilterOptions</param>
-    public void Train(List<string> InputLines, BpeFilterOptions FilterOptions) =>
-        train(InputLines, 100000, FilterOptions); // Second Parameter for FilterOptions
+    /// <param name="inputLines">Training Data as fluent phrases</param>
+    /// <param name="filterOptions">Filter your Training Data, using the FilterOptions</param>
+    public void Train(List<string> inputLines, BpeFilterOptions filterOptions) =>
+        TrainTokenizer(inputLines, 100000, filterOptions); // Second Parameter for FilterOptions
     /// <summary>
     /// Trains the BPE Tokenizer specific Vocabulary and MergeOrder
     /// </summary>
-    /// <param name="InputLines">Training Data as fluent phrases</param>
-    /// <param name="MaxTokens">Limits the amount of trainable tokens</param>
-    /// <param name="FilterOptions">Filter your Training Data, using the FilterOptions</param>
-    public void Train(List<string> InputLines, int MaxTokens, BpeFilterOptions FilterOptions) =>
-        train(InputLines, MaxTokens, FilterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
+    /// <param name="inputLines">Training Data as fluent phrases</param>
+    /// <param name="maxTokens">Limits the amount of trainable tokens</param>
+    /// <param name="filterOptions">Filter your Training Data, using the FilterOptions</param>
+    public void Train(List<string> inputLines, int maxTokens, BpeFilterOptions filterOptions) =>
+        TrainTokenizer(inputLines, maxTokens, filterOptions); // Second Parameter for MaxVocabulary Size and Third Parameter for FilterOptions
     //
     /*\\\\\\\\\\\\\\ public access to train /////////////*/
     
@@ -102,31 +96,31 @@ public class BPE
     /// <summary>
     /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
     /// </summary>
-    /// <param name="InputLine">Data that should be Encoded</param>
+    /// <param name="inputLine">Data that should be Encoded</param>
     /// <returns>Encoded Data in form of ints</returns>
-    public List<int> Encode(string InputLine) => LEncode(new List<string>() { InputLine });
+    public List<int> Encode(string inputLine) => LEncode([inputLine]);
     /// <summary>
     /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
     /// </summary>
-    /// <param name="InputLine">Data that should be Encoded</param>
-    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
+    /// <param name="inputLine">Data that should be Encoded</param>
+    /// <param name="filterOptions">Filter your Encoding Data, using the FilterOptions</param>
     /// <returns>Encoded Data in form of ints</returns>
-    public List<int> Encode(string InputLine, BpeFilterOptions FilterOptions) => LEncode(new List<string>() { InputLine }, FilterOptions); // second Parameter for Filters
+    public List<int> Encode(string inputLine, BpeFilterOptions filterOptions) => LEncode([inputLine], filterOptions); // second Parameter for Filters
     
     // input = List of strings
     /// <summary>
     /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
     /// </summary>
-    /// <param name="InputLines">Data that should be Encoded</param>
+    /// <param name="inputLines">Data that should be Encoded</param>
     /// <returns>Encoded Data in form of ints</returns>
-    public List<int> Encode(List<string> InputLines) => LEncode(InputLines);
+    public List<int> Encode(List<string> inputLines) => LEncode(inputLines);
     /// <summary>
     /// Encodes Inputs according to the Vocabulary and MergeOrder from the Tokenizer
     /// </summary>
-    /// <param name="InputLines">Data that should be Encoded</param>
-    /// <param name="FilterOptions">Filter your Encoding Data, using the FilterOptions</param>
+    /// <param name="inputLines">Data that should be Encoded</param>
+    /// <param name="filterOptions">Filter your Encoding Data, using the FilterOptions</param>
     /// <returns>Encoded Data in form of ints</returns>
-    public List<int> Encode(List<string> InputLines, BpeFilterOptions FilterOptions) => LEncode(InputLines, FilterOptions); // second Parameter for Filters
+    public List<int> Encode(List<string> inputLines, BpeFilterOptions filterOptions) => LEncode(inputLines, filterOptions); // second Parameter for Filters
     //
     /*\\\\\\\\\\\\\\ public access to LEncode() /////////////*/
     
@@ -135,55 +129,43 @@ public class BPE
     /// <summary>
     /// Decodes Inputs according to the Vocabulary from the Tokenizer
     /// </summary>
-    /// <param name="InputID">Data that should be Decoded</param>
+    /// <param name="inputId">Data that should be Decoded</param>
     /// <returns>Decoded Data in form of strings</returns>
-    public List<string> Decode(int InputID) => LDecode(new List<int>() { InputID });
+    public List<string> Decode(int inputId) => LDecode([inputId]);
     
     // input = List of int
     /// <summary>
     /// Decodes Inputs according to the Vocabulary from the Tokenizer
     /// </summary>
-    /// <param name="InputIDs">Data that should be Decoded</param>
+    /// <param name="inputIDs">Data that should be Decoded</param>
     /// <returns>Decoded Data in form of strings</returns>
-    public List<string> Decode(List<int> InputIDs) => LDecode(InputIDs);
+    public List<string> Decode(List<int> inputIDs) => LDecode(inputIDs);
     //
     /*\\\\\\\\\\\\\\ public access to LDecode() /////////////*/
 
     ///////////// private Methods \\\\\\\\\\\\\\
     // Method to Train the BPE class how to form Tokens
-    private void train(List<string> lInputLines, int iMaxTokens = 100000, BpeFilterOptions filterOptions = BpeFilterOptions.None)
+    private void TrainTokenizer(List<string> lInputLines, int iMaxTokens = 100000, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
-        // Dictionarys for each words Letters and Frequenzys
+        // checks for empty Inputs => throws new NullReferenceException
+        if (lInputLines == null)
+            throw new NullReferenceException();
+        
+        // Dictionary for each words Letters and Frequents
         Dictionary<string, int> dWordFrequenzys = new Dictionary<string, int>();
         Dictionary<string, List<string>> dWordElements = new Dictionary<string, List<string>>();
+
+        List<string> lFilteredInputLines = Filter(lInputLines, filterOptions);
         
         // loops trough every Line in lInputLines to get each Words patter and Frequenzys
-        foreach (var sInputLineRaw in lInputLines)
+        foreach (var sInputLineRaw in lFilteredInputLines)
         {
             // Variable for the current InputLine
             var sInputLine = sInputLineRaw;
             
-            // Removes every formation that would skip or hop over lines or whitespaces
-            sInputLine = sInputLine.Replace("\r", "")
-                .Replace("\n", " ")
-                .Replace('\t', ' ');
-            
-            // checks for active Numberfilter inclusion and perform it to fulfill the filter
-            if(filterOptions == BpeFilterOptions.NoNumbers || filterOptions == BpeFilterOptions.OnlyLetters)
-                foreach (var cNumber in cNumbers) // checks each number
-                    sInputLine = sInputLine.Replace(cNumber.ToString(), ""); // removes the found number
-            
-            // checks for active SymbolFilter inclusion and perform it to fulfill the filter
-            if(filterOptions == BpeFilterOptions.NoSymbols || filterOptions == BpeFilterOptions.OnlyLetters)
-                foreach (var cSymbol in cSymbols) // checks each Symbol
-                    sInputLine = sInputLine.Replace(cSymbol.ToString(), ""); // removes the found symbol
-            
-            // loops trough all Words in each sInputLine
-            foreach (var sInputWordRaw in sInputLine.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            // loops through all Words in each sInputLine
+            foreach (var sInputWord in sInputLine.Split('\u2063', StringSplitOptions.RemoveEmptyEntries))
             {
-                // checks for active filter for Whitespaces and therefore adds an Whitespace or leaves the Inputword the same
-                string sInputWord = (filterOptions == BpeFilterOptions.NoWhiteSpaces || filterOptions == BpeFilterOptions.OnlyLetters) ? sInputWordRaw : sInputWordRaw + " ";
-                
                 // checks for InputWord in dWordFrequenzys => sets it to 0 if not => increases by 1
                 dWordFrequenzys[sInputWord] = dWordFrequenzys.TryGetValue(sInputWord, out int iFrequenz) ? iFrequenz+1 : 1;
 
@@ -194,10 +176,10 @@ public class BPE
                     List<string> lWordLetters = new List<string>();
                     
                     // loops trough each letter of the word
-                    for (int i = 0; i < sInputWord.Length; i++)
+                    foreach (var t in sInputWord)
                     {
                         // turns letter back into string format
-                        string sChar = sInputWord[i].ToString();
+                        string sChar = t.ToString();
                         
                         // checks for a new Letter as Token => adds it to Both Dictionarys
                         if (!TokenToId.ContainsKey(sChar))
@@ -207,7 +189,7 @@ public class BPE
                         }
                         
                         // adds Letter to the letter List
-                        lWordLetters.Add(sInputWord[i].ToString());
+                        lWordLetters.Add(t.ToString());
                     }
                     // adds the new word to the word contents Dictionary
                     dWordElements.Add(sInputWord, lWordLetters);
@@ -269,34 +251,38 @@ public class BPE
                 dWordElements[tWordElements] = lNewTokens;
             }
 
-            // checks if the new found top Token Combination is already Existing
+            // checks if the new-found top Token Combination is already Existing
             bool bVokabExists = false;
-            for(int i = 0; i < mMerges.lMergeOrder.Count; i++)
-                if (mMerges.lMergeOrder[i].sCombinedToken == sNewVocabulary && mMerges.lMergeOrder[i].sLeftToken == tNewFoundCombination.Key.Item1 && mMerges.lMergeOrder[i].sRightToken == tNewFoundCombination.Key.Item2)
+            for(int i = 0; i < _mMerges.LMergeOrder.Count; i++)
+                if (_mMerges.LMergeOrder[i].sCombinedToken == sNewVocabulary && _mMerges.LMergeOrder[i].sLeftToken == tNewFoundCombination.Key.Item1 && _mMerges.LMergeOrder[i].sRightToken == tNewFoundCombination.Key.Item2)
                     bVokabExists = true;
             
             // checks the result of the check above
             if (!bVokabExists && !TokenToId.ContainsKey(sNewVocabulary))
             {
                 // Updates MergeOrder and both Dictionary with the new Vocabulary / MergeRule
-                mMerges.lMergeOrder.Add((tNewFoundCombination.Key.Item1, tNewFoundCombination.Key.Item2, sNewVocabulary));
+                _mMerges.LMergeOrder.Add((tNewFoundCombination.Key.Item1, tNewFoundCombination.Key.Item2, sNewVocabulary));
                 TokenToId[sNewVocabulary] = TokenToId.Count + 1;
                 IdToToken[IdToToken.Count + 1] = sNewVocabulary;
                 
                 // Ouputs Console Information towards the new MergeRule
-                Console.WriteLine($"> {mMerges.lMergeOrder.Count} => {sNewVocabulary} : {tNewFoundCombination.Key} : {tNewFoundCombination.Value}");
+                Console.WriteLine($"> {_mMerges.LMergeOrder.Count} => {sNewVocabulary} : {tNewFoundCombination.Key} : {tNewFoundCombination.Value}");
             }
         }
         // Outputs the total Amount of all MergeRules created => Saves them trough mMerges
-        Console.WriteLine($"\nAmount: {mMerges.lMergeOrder.Count}");
-        mMerges.TrySaveMergeOrder();
+        Console.WriteLine($"\nAmount: {_mMerges.LMergeOrder.Count}");
+        _mMerges.TrySaveMergeOrder();
     }
 
     // Method to Encode a List of strings to a List of ints
-    private List<int> LEncode(List<string> sInputs, BpeFilterOptions bpefilterOptions = BpeFilterOptions.None)
+    private List<int> LEncode(List<string> lInputs, BpeFilterOptions bpefilterOptions = BpeFilterOptions.None)
     {
+        // checks for empty Inputs => throws NullReferenceException
+        if (lInputs == null)
+            throw new NullReferenceException();
+        
         // List containing more Lists until reaching individual Tokens / Letters => gain by TokenizeText() + List for the Encoded Tokens
-        List<List<List<string>>> lllTokens = TokenizeText(sInputs, bpefilterOptions);
+        List<List<List<string>>> lllTokens = TokenizeText(lInputs, bpefilterOptions);
         List<int> lEncodedTokens = new List<int>();
         
         // looping trough each part of lllTokens to loop each individual Token => Converting it to its ID
@@ -312,15 +298,110 @@ public class BPE
     // Method to Decode a List of ints to a List of strings
     private List<string> LDecode(List<int> lIDs)
     {
+        // checks for empty Inputs => throws NullReferenceException
+        if (lIDs == null)
+            throw new NullReferenceException();
+        
         // list for the decoded Tokens
         List<string> lDecodedTokens = new List<string>();
 
-        // loops trough the entire IDs list and converts it into the specific Token
-        foreach (var iID in lIDs)
-            lDecodedTokens.Add(IdToToken[iID]);
+        // loops through the entire IDs list and converts it into the specific Token
+        foreach (var iId in lIDs)
+            lDecodedTokens.Add(IdToToken[iId]);
         
         // returns the decoded Text
         return lDecodedTokens;
+    }
+    
+    // Method to Filter a List of strings
+    private List<string> Filter(List<string> lInputs, BpeFilterOptions filterOptions = BpeFilterOptions.None)
+    {
+        // checks for empty Inputs => throws NullReferenceException
+        if (lInputs == null)
+            throw new NullReferenceException();
+
+        // checks if no filter is selected => returns the input unfiltered
+        if (filterOptions == BpeFilterOptions.None)
+            return lInputs;
+
+        // Variable for the filtered Inputs
+        List<string> lFilteredInputs = new List<string>();
+        
+        // Variable for the Letters that should be filtered: before calling the filterHandler for filter List, checks if its needed 
+        List<char>? lLowerLetters = filterOptions == BpeFilterOptions.LowerLetters ? FilterHandler.LowerLetters() : null;
+        List<char>? lUpperLetters = filterOptions == BpeFilterOptions.Upperletters ? FilterHandler.UpperLetters() : null;
+        List<char>? lLetters = filterOptions == BpeFilterOptions.Letters ? FilterHandler.Letters() : null;
+        List<char>? lSpecialLetters = filterOptions == BpeFilterOptions.SpecialLetters ? FilterHandler.Letters() : null;
+        List<char>? lNumbers = filterOptions == BpeFilterOptions.Numbers ? FilterHandler.Numbers() : null;
+        List<char>? lPunctuation = filterOptions == BpeFilterOptions.Punctuation ? FilterHandler.Punctuation() : null;
+        List<char>? lSymbols = filterOptions == BpeFilterOptions.Symbols ? FilterHandler.Symbols() : null;
+        List<char>? lMath = filterOptions == BpeFilterOptions.Math ? FilterHandler.Math() : null;
+        List<char>? lCurrency = filterOptions == BpeFilterOptions.Currency ? FilterHandler.Currency() : null;
+
+        // Loop through each Inputline in lInputs
+        foreach (var sInput in lInputs)
+        {
+            // Mark the Whitespace spots as space between words using \u2063 (also called invisible Symbol)
+            string sParallelInput = sInput.Replace(" ", "\u2063 ");
+
+            // Remove or change Line formating that could harm the Training process
+            sParallelInput = sParallelInput.Replace("\n", "\u2063").Replace("\t", "\u2063").Replace("\r", "");
+
+            // filter WhiteSpaces => Removing them
+            if (filterOptions == BpeFilterOptions.WhiteSpaces) 
+                sParallelInput = sParallelInput.Replace(" ", ""); // Removes the Whitespaces from Input
+
+            // filter Letters => Removing them
+            if (filterOptions == BpeFilterOptions.Letters && lLetters != null)
+                foreach (var cItem in lLetters) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+            
+            // filter Lower letters => Removing them
+            if (filterOptions == BpeFilterOptions.LowerLetters && lLowerLetters != null)
+                foreach (var cItem in lLowerLetters) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+            
+            // filter Upper letters => Removing them
+            if (filterOptions == BpeFilterOptions.Upperletters && lUpperLetters != null)
+                foreach (var cItem in lUpperLetters) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Special letters => Removing them
+            if (filterOptions == BpeFilterOptions.SpecialLetters && lSpecialLetters != null)
+                foreach (var cItem in lSpecialLetters) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Numbers => Removing them
+            if (filterOptions == BpeFilterOptions.Numbers && lNumbers != null)
+                foreach (var cItem in lNumbers) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Punctuation => Removing it
+            if (filterOptions == BpeFilterOptions.Punctuation && lPunctuation != null)
+                foreach (var cItem in lPunctuation) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Symbols => Removing them
+            if (filterOptions == BpeFilterOptions.Symbols && lSymbols != null)
+                foreach (var cItem in lSymbols) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Maths => Removing it
+            if (filterOptions == BpeFilterOptions.Math && lMath != null)
+                foreach (var cItem in lMath) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // filter Currency => Removing them
+            if (filterOptions == BpeFilterOptions.Currency && lCurrency != null)
+                foreach (var cItem in lCurrency) // Loops through each filterItem
+                    sParallelInput = sParallelInput.Replace(cItem.ToString(), ""); // Removes the filterItem from Input
+
+            // adds the filtered Input to the FilteredInputs list
+            lFilteredInputs.Add(sParallelInput);
+        }
+
+        // returns the List of filtered Inputs
+        return lFilteredInputs;
     }
     //
     /*\\\\\\\\\\\\\\ private Methods /////////////*/
@@ -335,42 +416,34 @@ public class BPE
     /// <returns>Tokenized Data: From Words to Tokens</returns>
     protected List<List<List<string>>> TokenizeText(List<string> lInputLines, BpeFilterOptions filterOptions = BpeFilterOptions.None)
     {
-        // Creates a Empty list for the 
+        // checks for empty Inputs => throws new NullReferenceException
+        if (lInputLines == null)
+            throw new NullReferenceException();
+        
+        // Creates an Empty list for the 
         List<List<List<string>>> lllWordTokens = new List<List<List<string>>>();
 
+        List<string> lFilteredInputLines = Filter(lInputLines, filterOptions);
+
         // Loops trough each individuall line of Input
-        foreach (var sInputLineRaw in lInputLines)
+        foreach (var sInputLineRaw in lFilteredInputLines)
         {
             // Variable for the current InputLine
             var sInputLine = sInputLineRaw;
-            
-            // checks for active Numberfilter inclusion and perform it to fulfill the filter
-            if(filterOptions == BpeFilterOptions.NoNumbers || filterOptions == BpeFilterOptions.OnlyLetters)
-                foreach (var cNumber in cNumbers) // checks each number
-                    sInputLine = sInputLine.Replace(cNumber.ToString(), ""); // removes the found number
-            
-            // checks for active SymbolFilter inclusion and perform it to fulfill the filter
-            if(filterOptions == BpeFilterOptions.NoSymbols || filterOptions == BpeFilterOptions.OnlyLetters)
-                foreach (var cSymbol in cSymbols) // checks each Symbol
-                    sInputLine = sInputLine.Replace(cSymbol.ToString(), ""); // removes the found symbol
             
             // list for the words inside the InputLine
             List<List<string>> lLineWords = new List<List<string>>();
             
             // loops trough each word in InputLine string
-            foreach (var sInputWord in sInputLine.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var sInputWord in sInputLine.Split('\u2063', StringSplitOptions.RemoveEmptyEntries))
             {
                 // List for each letter of the current InputWord
                 List<string> lWordTokens = new List<string>();
                 
                 // loops trough each Letter in the current InputWord => adds it as string to the lWordTokens list
-                for (int i = 0; i < sInputWord.Length; i++)
-                    lWordTokens.Add(sInputWord[i].ToString());
-                
-                // checks for active filter for Whitespaces and therefore adds an Whitespace or leaves the Word Tokens the same
-                if(filterOptions != BpeFilterOptions.NoWhiteSpaces && filterOptions != BpeFilterOptions.OnlyLetters)
-                    lWordTokens.Add(" ");
-                
+                foreach (var t in sInputWord)
+                    lWordTokens.Add(t.ToString());
+
                 // adds the Words Tokens to the List for the Line Tokens
                 lLineWords.Add(lWordTokens);
             }
@@ -380,7 +453,7 @@ public class BPE
         }
 
         // loops trough every Merge Rule to build up a Tokenized Text
-        foreach (var tMergeRule in mMerges.lMergeOrder)
+        foreach (var tMergeRule in _mMerges.LMergeOrder)
         {
             // loops trough each Line of Input
             foreach (var lLineWords in lllWordTokens)

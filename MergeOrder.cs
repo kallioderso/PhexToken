@@ -5,14 +5,14 @@ namespace PhexToken;
 public class MergeOrder
 {
     // list for the entire MergeOrder
-    public List<(string sLeftToken, string sRightToken, string sCombinedToken)> lMergeOrder;
+    public readonly List<(string sLeftToken, string sRightToken, string sCombinedToken)> LMergeOrder;
     
     // Vocabulary for all the MergeOrders
-    public Vocabulary vTokenVocabulary { get; set; }
+    public Vocabulary VTokenVocabulary { get; set; }
 
     // string for the Path of the MergeOrder
-    private string sDirectoryPath { get; set; }
-    public string sMergeOrderPath { get; private set; }
+    private string SDirectoryPath { get; set; }
+    private string SMergeOrderPath { get; set; }
     
     ///////////// Constructor \\\\\\\\\\\\\
     //
@@ -21,9 +21,9 @@ public class MergeOrder
     /// </summary>
     public MergeOrder()
     {
-        lMergeOrder = new List<(string sLeftToken, string sRightToken, string sCombinedToken)>();
-        sMergeOrderPath = "";
-        vTokenVocabulary = new Vocabulary();
+        LMergeOrder = new List<(string sLeftToken, string sRightToken, string sCombinedToken)>();
+        SMergeOrderPath = "";
+        VTokenVocabulary = new Vocabulary();
     }
     /// <summary>
     /// Load MergeOrder
@@ -32,10 +32,10 @@ public class MergeOrder
     public MergeOrder(string sDirecPath)
         : this()
     {
-        sDirectoryPath = sDirecPath.Replace('\\', '/');
-        sMergeOrderPath = $"{sDirectoryPath}/MergeOrder.txt";
-        vTokenVocabulary = new Vocabulary(sDirectoryPath);
-        if(File.Exists(sMergeOrderPath))
+        SDirectoryPath = sDirecPath.Replace('\\', '/');
+        SMergeOrderPath = $"{SDirectoryPath}/MergeOrder.txt";
+        VTokenVocabulary = new Vocabulary(SDirectoryPath);
+        if(File.Exists(SMergeOrderPath))
             LoadMergeOrder();
     }
     //
@@ -78,7 +78,7 @@ public class MergeOrder
         try
         {
             // wait for Tokenizers SaveVocabulary and this SaveMergeOrder to execute correctly => return true
-            vTokenVocabulary.TrySaveVocabulary();
+            VTokenVocabulary.TrySaveVocabulary();
             SaveMergeOrder();
             return true;
         }
@@ -97,10 +97,10 @@ public class MergeOrder
     private void LoadMergeOrder()
     {
         // get all Lines from File
-        string[] sVocabularyArray = File.ReadAllLines(sMergeOrderPath, new UTF8Encoding());
+        string[] sVocabularyArray = File.ReadAllLines(SMergeOrderPath, new UTF8Encoding());
         
         // get the IdToToken Dictionary to Decode all the MergeOrders
-        Dictionary<int, string> IdToToken = vTokenVocabulary.IdToToken;
+        Dictionary<int, string> idToToken = VTokenVocabulary.IdToToken;
         
         // loop through all Road lines
         foreach (var sVocabular in sVocabularyArray)
@@ -108,14 +108,14 @@ public class MergeOrder
             // remove the empty spaces and split the ID and Token from each other
             string[] sArrayFileLine = sVocabular.Split(';');
             
-            // continue if the result from step above contains an ID and an Token
+            // continue if the result from step above contains an ID and a Token
             if (sArrayFileLine.Length == 3 && (int.TryParse(sArrayFileLine[0], out int iLeft) && int.TryParse(sArrayFileLine[1], out int iRight) && int.TryParse(sArrayFileLine[2], out int iNewToken)))
             {
-                if (!(IdToToken.ContainsKey(iLeft) && IdToToken.ContainsKey(iRight) &&
-                      IdToToken.ContainsKey(iNewToken)))
+                if (!(idToToken.ContainsKey(iLeft) && idToToken.ContainsKey(iRight) &&
+                      idToToken.ContainsKey(iNewToken)))
                     throw new Exception("Vocabulary isn't matching MergeOrder");
                 // fill the both Dictionarys
-                lMergeOrder.Add((IdToToken[iLeft], IdToToken[iRight], IdToToken[iNewToken]));
+                LMergeOrder.Add((idToToken[iLeft], idToToken[iRight], idToToken[iNewToken]));
             }
         }
     }
@@ -123,19 +123,19 @@ public class MergeOrder
     private void SaveMergeOrder()
     {
         // check if directory exists => create if not
-        if (!Directory.Exists(sDirectoryPath))
-            Directory.CreateDirectory(sDirectoryPath);
+        if (!Directory.Exists(SDirectoryPath))
+            Directory.CreateDirectory(SDirectoryPath);
         
         // create streamriter to write all lines
-        StreamWriter swStream = new StreamWriter(File.Open(sMergeOrderPath, FileMode.Create));
+        StreamWriter swStream = new StreamWriter(File.Open(SMergeOrderPath, FileMode.Create));
         
         // get the TokenToId Dictionary to Encode all the MergeOrders
-        Dictionary<string, int> TokenToId = vTokenVocabulary.TokenToId;
+        Dictionary<string, int> tokenToId = VTokenVocabulary.TokenToId;
         
         // write each element in MergeOrder List
-        foreach (var tMergeGuide in lMergeOrder)
+        foreach (var tMergeGuide in LMergeOrder)
         {
-            swStream.WriteLine($"{TokenToId[tMergeGuide.sLeftToken]};{TokenToId[tMergeGuide.sRightToken]};{TokenToId[tMergeGuide.sCombinedToken]}");
+            swStream.WriteLine($"{tokenToId[tMergeGuide.sLeftToken]};{tokenToId[tMergeGuide.sRightToken]};{tokenToId[tMergeGuide.sCombinedToken]}");
         }
         
         // close the streamwriter

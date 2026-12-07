@@ -9,8 +9,8 @@ public class Vocabulary
     public Dictionary<string, int> TokenToId { get; set; }
 
     // String for the Vocabulary File
-    private string sDirectoryPath { get; set; }
-    public string sVocabularyPath { get; private set; }
+    private string SDirectoryPath { get; set; }
+    private string SVocabularyPath { get; set; }
 
     ///////////// Constructor \\\\\\\\\\\\\
     //
@@ -22,8 +22,8 @@ public class Vocabulary
         // initialize all Variables
         IdToToken = new Dictionary<int, string>();
         TokenToId = new Dictionary<string, int>();
-        sDirectoryPath = "";
-        sVocabularyPath = "";
+        SDirectoryPath = "";
+        SVocabularyPath = "";
     }
     /// <summary>
     /// Load Vocabulary
@@ -33,9 +33,9 @@ public class Vocabulary
         : this()
     {
         // set the Path and Load Vocabulary from File
-        sDirectoryPath = sDirecPath;
-        sVocabularyPath = $"{sDirecPath}/Vocabulary.txt";
-        if(File.Exists(sVocabularyPath))
+        SDirectoryPath = sDirecPath;
+        SVocabularyPath = $"{sDirecPath}/Vocabulary.txt";
+        if(File.Exists(SVocabularyPath))
             LoadVocabulary();
     }
     //
@@ -96,7 +96,7 @@ public class Vocabulary
     private void LoadVocabulary()
     {
         // get all Lines from File
-        string[] sVocabularyArray = File.ReadAllLines(sVocabularyPath, new UTF8Encoding());
+        string[] sVocabularyArray = File.ReadAllLines(SVocabularyPath, new UTF8Encoding());
         
         // loop through all Road lines
         foreach (var sVocabular in sVocabularyArray)
@@ -104,12 +104,12 @@ public class Vocabulary
             // remove the empty spaces and split the ID and Token from each other
             string[] sArrayFileLine = sVocabular.Split('=', 2);
             
-            // continue if the result from step above contains an ID and an Token
-            if (sArrayFileLine.Length == 2 && int.TryParse(sArrayFileLine[0], out int iID))
+            // continue if the result from step above contains an ID and a Token
+            if (sArrayFileLine.Length == 2 && int.TryParse(sArrayFileLine[0], out int iId))
             {
                 // fill the both Dictionarys
-                IdToToken[iID] = sArrayFileLine[1];
-                TokenToId[sArrayFileLine[1]] = iID;
+                IdToToken[iId] = sArrayFileLine[1];
+                TokenToId[sArrayFileLine[1]] = iId;
             }
         }
     }
@@ -117,11 +117,11 @@ public class Vocabulary
     private void SaveVocabulary()
     {
         // check if directory exists => create if not
-        if (!Directory.Exists(sDirectoryPath))
-            Directory.CreateDirectory(sDirectoryPath);
+        if (!Directory.Exists(SDirectoryPath))
+            Directory.CreateDirectory(SDirectoryPath);
         
         // create streamriter to write all lines
-        StreamWriter swStream = new StreamWriter(File.Open(sVocabularyPath, FileMode.Create));
+        StreamWriter swStream = new StreamWriter(File.Open(SVocabularyPath, FileMode.Create));
         
         // write each element in Dictionary IdToToken
         foreach (var tIdToken in IdToToken)
