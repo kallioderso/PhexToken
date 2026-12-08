@@ -270,13 +270,27 @@ select the way your data will be returned after Encoding it.
 ### FilterOptions
 
 select in which format your Data will be Filtered before using it in [Encoding](#encoding), [Decoding](#decoding) or [Training](#training).
+Filters can be combined by using the **[Flags]** attribut of the **FilterEnum**
 
-- **None**: Data will be handed over the way it is.
-- **NoNumbers**: Data will lose every contained Number
-- **NoWhiteSpaces**: Data will lose every contained Whitespace
-- **NoSymbols**: Data will lose every contained Symbols, checked from a specified Array: `'"', '!', '^', '°', '§', '$', '%', '&', '/', '(', ')', '=', '?', '``', '+', '*', '#', '\'', ',', ';', '.',
-  ':', '-', '_', '<', '>', '²', '³', '{', '\[', '\]', '}', '\\', '~', '|'`
-- **OnlyLetters**: includes every exclusion from above
+- **None**: Data will not be transformed in any way.
+- **Currency**: Data will lose every of the following Symbols:
+  - *$ € £ ¥ ¢ ₽ ₹ ₩ ₺ ₴*
+- **Letters**: Data will lose every of the following letters:
+  - *a A b B c C d D e E f F g G h H i I j J k K l L m M n N o O p P q Q r R s S t T u U v V w W x X y Y z Z*
+- **LowerLetters**: Data will lose every of the following letters: 
+  - *a b c d e f g h i j k l m n o p q r s t u v w*
+- **UpperLetters**: Data will lose every of the following letters:
+  - *A B C D E F G H I J K L M N O P Q R S T U V W*
+- **SpecialLetters**: Data will lose every of the following letters:
+  - *ä Ä ö Ö ü Ü ß à á â ã å è é ê ë ì í î ï ò ó ô õ ù ú û ç ñ*
+- **Numbers**: Data will lose every of the following Numbers: 
+  - *0 1 2 3 4 5 6 7 8 9*
+- **Symbols**:
+  - *@ # & _ | ~ ^ ° § ¤ © ® ™*
+- **Punctuation**:
+  - *. , ; : ! ? " ' ` ( ) [ ] { } < > / \*
+- **Math**:
+  - *\+ - * / = % ± × ÷ ≠ < > ≤ ≥ ≈ ∞ √ ∑ ∏ ∫*
 
 
 
